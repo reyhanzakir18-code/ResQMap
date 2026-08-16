@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ResQMap AI</title>
+
+
+    <!-- =====================================================
+         RESQMAP STYLE
+    ====================================================== -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+
+    <!-- =====================================================
+         LEAFLET MAP CSS
+    ====================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+
+    <!-- =====================================================
+         MAP STYLE
+    ====================================================== -->
+
+    <style>
+
+        #resqMap {
+
+            width: 100%;
+
+            height: 450px;
+
+            margin-top: 15px;
+
+            border-radius: 12px;
+
+            overflow: hidden;
+
+        }
+
+
+        .location-result {
+
+            margin-top: 12px;
+
+            padding: 12px;
+
+            border-radius: 8px;
+
+            line-height: 1.5;
+
+        }
+
+
+        .location-coordinates {
+
+            font-size: 12px;
+
+            opacity: 0.8;
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     HEADER
+========================================================= -->
+
+<header class="header">
+
+    <div class="logo">
+        🤖 RESQMAP AI
+    </div>
+
+
+    <div class="status">
+        ● SYSTEM ONLINE
+    </div>
+
+
+    <div id="systemClock">
+        00:00:00
+    </div>
+
+</header>
+
+
+
+<div class="container">
+
+
+    <!-- =====================================================
+         VOICE CONTROL
+    ====================================================== -->
+
+    <div class="card voice-card">
+
+        <div class="card-title">
+            🎙️ LIVE VOICE REPORT
+        </div>
+
+
+        <div class="voice-control">
+
+            <button
+                id="micButton"
+                class="mic-button">
+
+                🎙️ START VOICE REPORT
+
+            </button>
+
+
+            <div
+                id="micStatus"
+                class="mic-status">
+
+                Microphone ready
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         MAIN GRID
+    ====================================================== -->
+
+    <div class="grid">
+
+
+        <!-- =================================================
+             LEFT SIDE
+        ================================================== -->
+
+        <div>
+
+
+            <!-- =============================================
+                 ACTIVE INCIDENT
+            ============================================== -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    🚨 ACTIVE INCIDENT
+                </div>
+
+
+                <div class="incident">
+
+
+                    <div
+                        class="incident-title"
+                        id="incidentName">
+
+                        Gandhi Street Flood
+
+                    </div>
+
+
+                    <p>
+                        Incident #021
+                    </p>
+
+
+                    <div class="metric">
+
+                        <span>
+                            Hazard
+                        </span>
+
+                        <b id="incidentHazard">
+                            UNKNOWN
+                        </b>
+
+                    </div>
+
+
+                    <div class="metric">
+
+                        <span>
+                            People reported
+                        </span>
+
+                        <b id="incidentPeople">
+                            UNKNOWN
+                        </b>
+
+                    </div>
+
+
+                    <div class="metric">
+
+                        <span>
+                            Vulnerable people
+                        </span>
+
+                        <b id="vulnerableValue">
+                            None detected
+                        </b>
+
+                    </div>
+
+
+                    <div class="metric">
+
+                        <span>
+                            Status
+                        </span>
+
+                        <b id="incidentStatus">
+                            UNKNOWN
+                        </b>
+
+                    </div>
+
+
+                    <div class="metric">
+
+                        <span>
+                            Urgency
+                        </span>
+
+                        <b
+                            id="incidentUrgency"
+                            class="critical">
+
+                            UNKNOWN
+
+                        </b>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =============================================
+                 AI CONFLICT
+            ============================================== -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    ⚠️ AI CONFLICT DETECTION
+                </div>
+
+
+                <div
+                    class="conflict"
+                    id="conflictBox">
+
+                    <b>
+                        Waiting for evidence...
+                    </b>
+
+
+                    <p>
+                        ResQMap AI will compare
+                        incoming reports automatically.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =============================================
+                 AI DECISION SUPPORT
+            ============================================== -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    🤖 AI DECISION SUPPORT
+                </div>
+
+
+                <div class="recommendation">
+
+                    <div class="recommendation-title">
+                        🎯 DECISION-CRITICAL GAP
+                    </div>
+
+
+                    <h2 id="gapValue">
+                        Waiting for analysis...
+                    </h2>
+
+
+                    <p>
+                        This information could change
+                        the next response decision.
+                    </p>
+
+
+                    <div class="recommendation-title">
+                        RECOMMENDATION
+                    </div>
+
+
+                    <h2 id="recommendationValue">
+                        WAITING
+                    </h2>
+
+                </div>
+
+
+
+                <!-- HUMAN DECISIONS -->
+
+                <div class="buttons">
+
+
+                    <button
+                        id="approve"
+                        class="approve">
+
+                        ✓ APPROVE
+
+                    </button>
+
+
+                    <button
+                        id="verify"
+                        class="verify">
+
+                        ⚡ VERIFY
+
+                    </button>
+
+
+                    <button
+                        id="override"
+                        class="override">
+
+                        ⚠ OVERRIDE
+
+                    </button>
+
+
+                </div>
+
+
+
+                <!-- DECISION STATUS -->
+
+                <div
+                    class="decision-status"
+                    id="decisionStatus">
+
+                    <span>
+                        ●
+                    </span>
+
+                    WAITING FOR HUMAN DECISION
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =============================================
+                 INCIDENT SUMMARY
+            ============================================== -->
+
+            <div class="card incident-summary">
+
+                <div class="card-title">
+                    🚨 INCIDENT SUMMARY
+                </div>
+
+
+                <div class="summary-grid">
+
+
+                    <div class="summary-item">
+
+                        <span>
+                            INCIDENT
+                        </span>
+
+                        <strong id="summaryIncident">
+                            Gandhi Street Flood
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-item">
+
+                        <span>
+                            HAZARD
+                        </span>
+
+                        <strong id="summaryHazard">
+                            UNKNOWN
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-item">
+
+                        <span>
+                            STATUS
+                        </span>
+
+                        <strong id="summaryStatus">
+                            UNKNOWN
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-item">
+
+                        <span>
+                            PEOPLE
+                        </span>
+
+                        <strong id="summaryPeople">
+                            UNKNOWN
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-item">
+
+                        <span>
+                            URGENCY
+                        </span>
+
+                        <strong id="summaryUrgency">
+                            UNKNOWN
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =============================================
+                 ANALYSIS DETAILS
+            ============================================== -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    🧠 ANALYSIS DETAILS
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        AI Confidence
+                    </span>
+
+                    <b id="confidenceValue">
+                        0%
+                    </b>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Evidence Level
+                    </span>
+
+                    <b id="confidenceLabel">
+                        UNKNOWN
+                    </b>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Location
+                    </span>
+
+                    <b id="locationValue">
+                        UNKNOWN
+                    </b>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Vulnerable Person
+                    </span>
+
+                    <b id="vulnerableDetails">
+                        None detected
+                    </b>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =============================================
+                 TIMELINE
+            ============================================== -->
+
+            <div class="card timeline-panel">
+
+                <div class="card-title">
+                    📋 INCIDENT TIMELINE
+                </div>
+
+
+                <div id="timeline">
+
+                    <div class="timeline-empty">
+
+                        Waiting for incident activity...
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- =================================================
+             RIGHT SIDE
+        ================================================== -->
+
+        <div>
+
+
+            <!-- =============================================
+                 AI STATUS
+            ============================================== -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    🧠 AI STATUS
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        AI engine
+                    </span>
+
+                    <b
+                        id="aiState"
+                        class="ai">
+
+                        ONLINE
+
+                    </b>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Evidence confidence
+                    </span>
+
+                    <b id="sideConfidence">
+                        0%
+                    </b>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Conflict detection
+                    </span>
+
+                    <b class="critical">
+                        ACTIVE
+                    </b>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Human control
+                    </span>
+
+                    <b>
+                        ENABLED
+                    </b>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =============================================
+                 INCIDENT LOCATION MAP
+            ============================================== -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    📍 INCIDENT LOCATION
+                </div>
+
+
+                <div
+                    id="locationResult"
+                    class="location-result">
+
+                    Waiting for incident location...
+
+                </div>
+
+
+                <div id="resqMap"></div>
+
+            </div>
+
+
+
+            <!-- =============================================
+                 LIVE EVIDENCE
+            ============================================== -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    📡 LIVE EVIDENCE
+                </div>
+
+
+                <div class="evidence">
+
+                    <div class="event">
+
+
+                        <div class="event-time">
+                            SYSTEM
+                        </div>
+
+
+                        <div class="event-type">
+                            🟢 SYSTEM ONLINE
+                        </div>
+
+
+                        <div>
+                            ResQMap AI is waiting
+                            for incoming reports.
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =============================================
+                 LIVE AI RECOMMENDATION
+            ============================================== -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    🎯 LIVE RECOMMENDATION
+                </div>
+
+
+                <div class="recommendation">
+
+
+                    <div class="recommendation-title">
+                        CURRENT ACTION
+                    </div>
+
+
+                    <h2 id="liveRecommendation">
+                        WAITING
+                    </h2>
+
+
+                    <p>
+                        AI recommendation will appear
+                        after the next report.
+                    </p>
+
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <div class="footer">
+
+        RESQMAP AI • Human-in-the-loop emergency
+        decision support
+
+    </div>
+
+
+</div>
+
+
+
+<!-- =========================================================
+     LEAFLET JAVASCRIPT
+========================================================= -->
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+
+<!-- =========================================================
+     RESQMAP APPLICATION JAVASCRIPT
+========================================================= -->
+
+<script
+    src="{{ url_for('static', filename='app.js') }}">
+</script>
+
+
+
+</body>
+
+</html>
